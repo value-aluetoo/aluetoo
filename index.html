@@ -8,7 +8,7 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Aluetoo AI</title>
   <meta name="description" content="Aluetoo AI — l'assistant virtuel du projet Aluetoo, créé par Léo.">
   <meta name="theme-color" content="#131314">
@@ -20,17 +20,36 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
       padding: 0;
       box-sizing: border-box;
     }
-    html, body, #conteneur {
-      width: 100vw;
-      height: 100vh;
+    html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      background: #000;
+      overscroll-behavior: none;
+      background: #131314;
+      -webkit-text-size-adjust: 100%;
+    }
+    /* L'iframe reste dans la zone visible : jamais sous l'heure
+       en haut ni sous la barre d'adresse Safari en bas. */
+    #conteneur {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #131314;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
     }
     iframe {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
+      background: #131314;
     }
   </style>
 </head>
@@ -64,11 +83,24 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
 
         const iframe = document.createElement("iframe");
         iframe.src = blobUrl;
+        iframe.title = "Aluetoo AI";
         iframe.allowFullscreen = true;
+        iframe.setAttribute("allow", "fullscreen; clipboard-write");
 
         document.getElementById("conteneur").appendChild(iframe);
 
         iframe.onload = () => URL.revokeObjectURL(blobUrl);
+        const ajusterHauteur = () => {
+          const conteneur = document.getElementById("conteneur");
+          if (window.visualViewport) {
+            conteneur.style.height = window.visualViewport.height + "px";
+          }
+        };
+        ajusterHauteur();
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", ajusterHauteur);
+        }
+        window.addEventListener("orientationchange", ajusterHauteur);
       } catch (err) {
         document.getElementById("conteneur").innerHTML =
           `<p style="color:white;font-family:sans-serif;padding:20px;">Impossible de charger la page (${err.message}).</p>`;
