@@ -90,23 +90,23 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
         document.getElementById("conteneur").appendChild(iframe);
 
         iframe.onload = () => URL.revokeObjectURL(blobUrl);
-        /* Quand le clavier s'ouvre, Safari fait défiler la page :
-           on recale le conteneur sur la zone réellement visible,
-           sinon la composer part en haut de l'écran. */
-        const ajusterHauteur = () => {
-          const conteneur = document.getElementById("conteneur");
-          if (window.visualViewport) {
-            conteneur.style.height = window.visualViewport.height + "px";
-            conteneur.style.transform =
-              "translateY(" + window.visualViewport.offsetTop + "px)";
-          }
+        /* Clavier mobile : la page et l'iframe ne bougent pas.
+           On envoie juste la hauteur du clavier à l'app, qui lève
+           uniquement sa composer au-dessus du clavier. */
+        const envoyerHauteurClavier = () => {
+          if (!window.visualViewport || !iframe.contentWindow) return;
+          const vv = window.visualViewport;
+          const hauteur = Math.max(
+            0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+          iframe.contentWindow.postMessage(
+            { type: "aluetoo-clavier", hauteur }, "*");
+          window.scrollTo(0, 0);
         };
-        ajusterHauteur();
         if (window.visualViewport) {
-          window.visualViewport.addEventListener("resize", ajusterHauteur);
-          window.visualViewport.addEventListener("scroll", ajusterHauteur);
+          window.visualViewport.addEventListener("resize", envoyerHauteurClavier);
+          window.visualViewport.addEventListener("scroll", envoyerHauteurClavier);
         }
-        window.addEventListener("orientationchange", ajusterHauteur);
+        window.addEventListener("orientationchange", envoyerHauteurClavier);
       } catch (err) {
         document.getElementById("conteneur").innerHTML =
           `<p style="color:white;font-family:sans-serif;padding:20px;">Impossible de charger la page (${err.message}).</p>`;
