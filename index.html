@@ -90,15 +90,21 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
         document.getElementById("conteneur").appendChild(iframe);
 
         iframe.onload = () => URL.revokeObjectURL(blobUrl);
+        /* Quand le clavier s'ouvre, Safari fait défiler la page :
+           on recale le conteneur sur la zone réellement visible,
+           sinon la composer part en haut de l'écran. */
         const ajusterHauteur = () => {
           const conteneur = document.getElementById("conteneur");
           if (window.visualViewport) {
             conteneur.style.height = window.visualViewport.height + "px";
+            conteneur.style.transform =
+              "translateY(" + window.visualViewport.offsetTop + "px)";
           }
         };
         ajusterHauteur();
         if (window.visualViewport) {
           window.visualViewport.addEventListener("resize", ajusterHauteur);
+          window.visualViewport.addEventListener("scroll", ajusterHauteur);
         }
         window.addEventListener("orientationchange", ajusterHauteur);
       } catch (err) {
