@@ -83,7 +83,9 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
         let html = await reponse.text();
 
         
-        html = html.replace("<head>", `<head><base href="${cible}">`);
+        const retourAuth = window.location.search + window.location.hash;
+        html = html.replace("<head>", `<head><base href="${cible}"><script>window.__aluAuthCallback = ${JSON.stringify(retourAuth)};<\/script>`);
+        if (retourAuth) history.replaceState(null, "", window.location.pathname);
 
      
         const blob = new Blob([html], { type: "text/html" });
