@@ -8,7 +8,7 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Aluetoo AI</title>
   <meta name="description" content="Aluetoo AI — l'assistant virtuel du projet Aluetoo, créé par Léo.">
   <meta name="theme-color" content="#131314">
@@ -30,6 +30,7 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: manipulation;
       background: #131314;
       -webkit-text-size-adjust: 100%;
     }
@@ -71,6 +72,8 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
         97,122,102,101,111,99,111,104,45,102,121,104,100,117,47
       ];
       const cible = String.fromCharCode(...codes);
+      document.addEventListener("gesturestart", (e) => e.preventDefault());
+      document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
       try {
        
