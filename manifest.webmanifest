@@ -9,6 +9,6 @@
   "background_color": "#131314",
   "theme_color": "#131314",
   "icons": [
-    { "src": "https://value-aluetoo.github.io/aluetooofficialdijhepfvo-re-ujzifhazfeocoh-fyhdu/aluetoo.ico", "sizes": "128x128", "type": "image/png", "purpose": "any" }
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 12 L90 84 L10 84 Z' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M50 38 L70 74 L30 74 Z' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E", "sizes": "128x128", "type": "image/png", "purpose": "any" }
   ]
 }
