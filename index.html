@@ -74,7 +74,7 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
 
       try {
        
-        const reponse = await fetch(cible);
+        const reponse = await fetch(cible + "?v=" + Date.now(), { cache: "no-store" });
         if (!reponse.ok) throw new Error("Erreur HTTP " + reponse.status);
 
         let html = await reponse.text();
