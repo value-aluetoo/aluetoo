@@ -76,29 +76,15 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
 
       try {
        
-        const reponse = await fetch(cible + "?v=" + Date.now(), { cache: "no-store" });
-        if (!reponse.ok) throw new Error("Erreur HTTP " + reponse.status);
-
-        let html = await reponse.text();
-
-        
         const retourAuth = window.location.search + window.location.hash;
-        html = html.replace("<head>", `<head><base href="${cible}"><script>window.__aluAuthCallback = ${JSON.stringify(retourAuth)};<\/script>`);
         if (retourAuth) history.replaceState(null, "", window.location.pathname);
-
-     
-        const blob = new Blob([html], { type: "text/html" });
-        const blobUrl = URL.createObjectURL(blob);
-
         const iframe = document.createElement("iframe");
-        iframe.src = blobUrl;
+        iframe.src = cible + retourAuth;
         iframe.title = "Aluetoo AI";
         iframe.allowFullscreen = true;
-        iframe.setAttribute("allow", "fullscreen; clipboard-write");
-
+        iframe.setAttribute("allow", "fullscreen; clipboard-write; camera; microphone; geolocation");
         document.getElementById("conteneur").appendChild(iframe);
 
-        iframe.onload = () => URL.revokeObjectURL(blobUrl);
         /* Clavier mobile : la page et l'iframe ne bougent pas.
            On envoie juste la hauteur du clavier à l'app, qui lève
            uniquement sa composer au-dessus du clavier. */
