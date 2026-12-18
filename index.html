@@ -84,6 +84,21 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
         iframe.allowFullscreen = true;
         iframe.setAttribute("allow", "fullscreen; clipboard-write; camera; microphone; geolocation");
         document.getElementById("conteneur").appendChild(iframe);
+        window.addEventListener("message", (e) => {
+          if (!e.origin.endsWith(".workers.dev")) return;
+          if (e.data?.type === "aluetoo-session-request") {
+            let session = null;
+            try { session = JSON.parse(localStorage.getItem("aluetoo-session") || "null"); } catch (_) {}
+            e.source.postMessage({ type: "aluetoo-session", session }, e.origin);
+          }
+          if (e.data?.type === "aluetoo-session-save") {
+            try {
+              if (e.data.session) localStorage.setItem("aluetoo-session", JSON.stringify(e.data.session));
+              else localStorage.removeItem("aluetoo-session");
+            } catch (_) {}
+          }
+        });
+
 
         /* Clavier mobile : la page et l'iframe ne bougent pas.
            On envoie juste la hauteur du clavier à l'app, qui lève
