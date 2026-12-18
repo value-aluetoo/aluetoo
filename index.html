@@ -91,6 +91,14 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
             try { session = JSON.parse(localStorage.getItem("aluetoo-session") || "null"); } catch (_) {}
             e.source.postMessage({ type: "aluetoo-session", session }, e.origin);
           }
+          if (e.data?.type === "aluetoo-prefs-request") {
+            const prefs = {};
+            try { for (let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith("alu_")) prefs[k]=localStorage.getItem(k);} } catch(_){}
+            e.source.postMessage({ type: "aluetoo-prefs", prefs }, e.origin);
+          }
+          if (e.data?.type === "aluetoo-prefs-save" && typeof e.data.key === "string" && e.data.key.startsWith("alu_")) {
+            try { if (e.data.value === null) localStorage.removeItem(e.data.key); else localStorage.setItem(e.data.key, e.data.value); } catch(_){}
+          }
           if (e.data?.type === "aluetoo-session-save") {
             try {
               if (e.data.session) localStorage.setItem("aluetoo-session", JSON.stringify(e.data.session));
