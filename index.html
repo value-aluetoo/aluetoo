@@ -79,7 +79,17 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
         if (!reponse.ok) throw new Error("Erreur HTTP " + reponse.status);
         let html = await reponse.text();
         const retourAuth = window.location.search + window.location.hash;
-        html = html.replace("<head>", `<head><base href="${cible}"><script>window.__aluAuthCallback = ${JSON.stringify(retourAuth)};<\/script>`);
+        // Échappement anti-injection : sans lui, un retour auth contenant
+        // "</script>" (via search/hash) fermerait le script injecté et
+        // exécuterait du code arbitraire dans l'app. On neutralise <, >, &
+        // et les séparateurs de ligne U+2028/U+2029 dans le JSON injecté.
+        const retourAuthJson = JSON.stringify(retourAuth)
+          .replace(/</g, "\\u003c")
+          .replace(/>/g, "\\u003e")
+          .replace(/&/g, "\\u0026")
+          .replace(/\u2028/g, "\\u2028")
+          .replace(/\u2029/g, "\\u2029");
+        html = html.replace("<head>", `<head><base href="${cible}"><script>window.__aluAuthCallback = ${retourAuthJson};<\/script>`);
         if (retourAuth) history.replaceState(null, "", window.location.pathname);
         const blob = new Blob([html], { type: "text/html" });
         const blobUrl = URL.createObjectURL(blob);
@@ -87,7 +97,7 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
         iframe.src = blobUrl;
         iframe.title = "Aluetoo AI";
         iframe.allowFullscreen = true;
-        iframe.setAttribute("allow", "fullscreen; clipboard-write; camera; microphone; geolocation");
+        iframe.setAttribute("allow", "fullscreen; clipboard-write; camera; microphone");
         document.getElementById("conteneur").appendChild(iframe);
         iframe.onload = () => URL.revokeObjectURL(blobUrl);
         let derniereHauteurEnvoyee = -1;
@@ -97,7 +107,9 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
           const hauteur = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
           if (hauteur === derniereHauteurEnvoyee) return;
           derniereHauteurEnvoyee = hauteur;
-          iframe.contentWindow.postMessage({ type: "aluetoo-clavier", hauteur }, "*");
+          // L'iframe blob: hérite de l'origine de cette coquille (pas d'origine
+          // opaque) : on restreint donc targetOrigin à notre propre origine.
+          iframe.contentWindow.postMessage({ type: "aluetoo-clavier", hauteur }, window.location.origin);
         };
         if (window.visualViewport) {
           window.visualViewport.addEventListener("resize", envoyerHauteurClavier);
