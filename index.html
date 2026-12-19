@@ -80,7 +80,7 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
         let html = await reponse.text();
         const retourAuth = window.location.search + window.location.hash;
         // Échappement anti-injection : sans lui, un retour auth contenant
-        // "</script>" (via search/hash) fermerait le script injecté et
+        // une balise fermante (via search/hash) fermerait le script injecté et
         // exécuterait du code arbitraire dans l'app. On neutralise <, >, &
         // et les séparateurs de ligne U+2028/U+2029 dans le JSON injecté.
         const retourAuthJson = JSON.stringify(retourAuth)
