@@ -75,15 +75,35 @@ Toutefois, si vous y parvenez quand même et que vous copiez ces éléments, vou
       document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
       try {
+        const reponse = await fetch(cible + "?v=" + Date.now(), { cache: "no-store" });
+        if (!reponse.ok) throw new Error("Erreur HTTP " + reponse.status);
+        let html = await reponse.text();
         const retourAuth = window.location.search + window.location.hash;
-        let session = null; const prefs = {};
-        try {
-          session = JSON.parse(localStorage.getItem("aluetoo-session") || "null");
-          for (let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith("alu_")) prefs[k]=localStorage.getItem(k);}
-        } catch (_) {}
-        const payload = btoa(unescape(encodeURIComponent(JSON.stringify({session, prefs}))))
-          .replace(/\+/g,"-").replace(/\//g,"_");
-        window.location.replace(cible + retourAuth + (retourAuth.includes("#") ? "&" : "#") + "alu-handoff=" + payload);
+        html = html.replace("<head>", `<head><base href="${cible}"><script>window.__aluAuthCallback = ${JSON.stringify(retourAuth)};<\/script>`);
+        if (retourAuth) history.replaceState(null, "", window.location.pathname);
+        const blob = new Blob([html], { type: "text/html" });
+        const blobUrl = URL.createObjectURL(blob);
+        const iframe = document.createElement("iframe");
+        iframe.src = blobUrl;
+        iframe.title = "Aluetoo AI";
+        iframe.allowFullscreen = true;
+        iframe.setAttribute("allow", "fullscreen; clipboard-write; camera; microphone; geolocation");
+        document.getElementById("conteneur").appendChild(iframe);
+        iframe.onload = () => URL.revokeObjectURL(blobUrl);
+        let derniereHauteurEnvoyee = -1;
+        const envoyerHauteurClavier = () => {
+          if (!window.visualViewport || !iframe.contentWindow) return;
+          const vv = window.visualViewport;
+          const hauteur = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+          if (hauteur === derniereHauteurEnvoyee) return;
+          derniereHauteurEnvoyee = hauteur;
+          iframe.contentWindow.postMessage({ type: "aluetoo-clavier", hauteur }, "*");
+        };
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", envoyerHauteurClavier);
+          window.visualViewport.addEventListener("scroll", envoyerHauteurClavier);
+        }
+        window.addEventListener("orientationchange", envoyerHauteurClavier);
       } catch (err) {
         document.getElementById("conteneur").innerHTML =
           `<p style="color:white;font-family:sans-serif;padding:20px;">Impossible de charger la page (${err.message}).</p>`;
